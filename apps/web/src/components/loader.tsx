@@ -1,9 +1,17 @@
+import type React from "react";
 import { Loader2 } from "lucide-react";
 
-export default function Loader() {
+import { cn } from "@/lib/utils";
+
+type LoaderProps = {
+  children?: React.ReactNode;
+  className?: string;
+};
+
+export default function Loader({ children, className }: LoaderProps) {
   return (
-    <div className="flex h-full items-center justify-center pt-8">
-      <Loader2 className="animate-spin" />
+    <div className={cn("flex w-full items-center justify-center pt-8", className)}>
+      {children ?? <Loader2 className="animate-spin" />}
     </div>
   );
 }
