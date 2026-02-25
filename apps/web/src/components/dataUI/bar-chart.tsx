@@ -1,6 +1,6 @@
 "use client"
 
-import { TrendingUp } from "lucide-react"
+import { TrendingUp } from "@/components/ui/icons"
 import { Bar, BarChart, CartesianGrid, XAxis } from "recharts"
 
 import {
@@ -36,6 +36,7 @@ type ChartBarMultipleProps = {
   footerNote?: string
   className?: string
   barRadius?: number
+  chartId?: string
 }
 
 const defaultData = [
@@ -62,6 +63,7 @@ export function ChartBarMultiple({
   footerNote = "Membership and event attendance are rising together",
   className,
   barRadius = 6,
+  chartId,
 }: ChartBarMultipleProps) {
   const chartConfig = series.reduce((acc, item) => {
     acc[item.key] = { label: item.label, color: item.color }
@@ -75,7 +77,7 @@ export function ChartBarMultiple({
         <CardDescription>{subtitle}</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig}>
+        <ChartContainer id={chartId} config={chartConfig}>
           <BarChart accessibilityLayer data={data}>
             <CartesianGrid vertical={false} />
             <XAxis

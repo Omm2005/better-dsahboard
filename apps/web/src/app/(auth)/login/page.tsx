@@ -10,9 +10,30 @@ import {
   Tickets,
   Trophy,
   Users,
-} from "lucide-react";
+} from "@/components/ui/icons";
+import { redirect } from "next/navigation";
 
-export default function LoginPage() {
+type LoginPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+function hasUnauthorizedSignupParam(params: Record<string, string | string[] | undefined>) {
+  const keys = ["error", "error_description", "message", "code"] as const;
+  const values = keys
+    .map((key) => params[key])
+    .flatMap((value) => (Array.isArray(value) ? value : [value]))
+    .filter(Boolean)
+    .map((value) => String(value).toLowerCase());
+
+  return values.some((value) => value.includes("unauthorized_signup"));
+}
+
+export default async function LoginPage({ searchParams }: LoginPageProps) {
+  const params = await searchParams;
+  if (hasUnauthorizedSignupParam(params)) {
+    redirect("/unauthorized" as never);
+  }
+
   return (
      <div className="bg-background relative flex min-h-svh flex-col items-center justify-center gap-6 overflow-hidden p-6 md:p-10">
       <div className="pointer-events-auto absolute left-0 top-0 w-52.5 -translate-x-1/2 -translate-y-1/2 -rotate-1 transition-transform duration-500 ease-out hover:translate-x-0 hover:translate-y-0 hover:rotate-0 md:top-10 md:-translate-x-1/4 md:translate-y-0">
@@ -90,6 +111,7 @@ export default function LoginPage() {
       <div className="pointer-events-auto absolute left-0 top-1/2 hidden w-65 -translate-x-1/4 -translate-y-1/2 rotate-1 transition-transform duration-500 ease-out hover:translate-x-0 hover:rotate-0 lg:block">
         <div className="scale-[0.72] origin-top-left">
           <ChartPieDonutText
+            chartId="login-growth-channels"
             title="Growth Channels"
             subtitle="Last 90 days"
             data={[
@@ -108,6 +130,7 @@ export default function LoginPage() {
       <div className="pointer-events-auto absolute right-0 top-1/2 hidden w-70 translate-x-1/4 -translate-y-1/2 -rotate-1 transition-transform duration-500 ease-out hover:translate-x-0 hover:rotate-0 lg:block">
         <div className="scale-[0.68] origin-top-right">
           <ChartBarMultiple
+            chartId="login-club-growth"
             title="Club Growth"
             subtitle="Last 6 months"
             data={[

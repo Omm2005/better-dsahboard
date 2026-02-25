@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { TrendingUp } from "lucide-react"
+import { TrendingUp } from "@/components/ui/icons"
 import { Label, Pie, PieChart } from "recharts"
 
 import {
@@ -32,10 +32,12 @@ type ChartPieDonutTextProps = {
   subtitle?: string
   data?: PieDatum[]
   footerTrend?: string
+  footerNeeded?: boolean
   footerNote?: string
   className?: string
   innerRadius?: number
   totalLabel?: string
+  chartId?: string
 }
 
 const defaultData: PieDatum[] = [
@@ -50,11 +52,13 @@ export function ChartPieDonutText({
   title = "Member Growth Sources",
   subtitle = "Last quarter",
   data = defaultData,
+  footerNeeded = true,
   footerTrend = "Referrals lead sustained growth",
   footerNote = "Source mix stays balanced as the club scales",
   className,
   innerRadius = 60,
   totalLabel = "New Members",
+  chartId,
 }: ChartPieDonutTextProps) {
   const totalVisitors = React.useMemo(() => {
     return data.reduce((acc, curr) => acc + curr.value, 0)
@@ -91,6 +95,7 @@ export function ChartPieDonutText({
       </CardHeader>
       <CardContent className="flex-1 pb-0">
         <ChartContainer
+          id={chartId}
           config={chartConfig}
           className="mx-auto aspect-square max-h-[250px]"
         >
@@ -139,7 +144,8 @@ export function ChartPieDonutText({
           </PieChart>
         </ChartContainer>
       </CardContent>
-      <CardFooter className="flex-col gap-2 text-sm">
+      {footerNeeded && (
+        <CardFooter className="flex-col gap-2 text-sm">
         <div className="flex items-center gap-2 leading-none font-medium">
           {footerTrend} <TrendingUp className="h-4 w-4" />
         </div>
@@ -147,6 +153,7 @@ export function ChartPieDonutText({
           {footerNote}
         </div>
       </CardFooter>
+      )}
     </Card>
   )
 }

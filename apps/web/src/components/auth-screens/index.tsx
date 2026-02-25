@@ -6,7 +6,7 @@ import SignInForm from "@/components/auth-screens/sign-in-form";
 import SignUpForm from "@/components/auth-screens/sign-up-form";
 import {
   ChartSpline
-} from "lucide-react";
+} from "@/components/ui/icons";
 
 export default function AuthScreens() {
   const [showSignIn, setShowSignIn] = useState(false);

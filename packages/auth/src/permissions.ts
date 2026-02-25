@@ -7,13 +7,9 @@ const statement = {
 
 export const ac = createAccessControl(statement);
 
-const ambassador = ac.newRole({
+const member = ac.newRole({
   user: [],
   session: [],
-});
-
-const leadAmbassador = ac.newRole({
-  ...adminAc.statements,
 });
 
 const eboard = ac.newRole({
@@ -21,7 +17,6 @@ const eboard = ac.newRole({
 });
 
 export const roles = {
-  ambassador,
-  lead_ambassador: leadAmbassador,
+  member,
   eboard,
 };

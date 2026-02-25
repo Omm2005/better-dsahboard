@@ -8,8 +8,8 @@ import {
   LogOut,
   UserRound,
   Sparkles,
-} from "lucide-react"
-import { useState } from "react"
+} from "@/components/ui/icons"
+import { useMemo, useState } from "react"
 
 import {
   Avatar,
@@ -48,6 +48,13 @@ export function NavUser({
   const { isMobile } = useSidebar()
   const router = useRouter()
   const [profileOpen, setProfileOpen] = useState(false)
+  const menuTriggerId = useMemo(() => {
+    const slug = user.email
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "")
+    return `nav-user-menu-${slug || "user"}`
+  }, [user.email])
 
   const handleLogout = () => {
     const signOutPromise = authClient.signOut()
@@ -59,7 +66,7 @@ export function NavUser({
     })
 
     signOutPromise.then(() => {
-      router.push("/")
+      router.refresh()
     })
   }
 
@@ -67,7 +74,7 @@ export function NavUser({
     <SidebarMenu className="w-full" >
       <SidebarMenuItem className="w-full" >
         <DropdownMenu  >
-        <DropdownMenuTrigger className={'w-full rounded-lg'} >
+        <DropdownMenuTrigger id={menuTriggerId} className={'w-full rounded-lg'} >
             <SidebarMenuButton
               render={<div />}
               size="lg"

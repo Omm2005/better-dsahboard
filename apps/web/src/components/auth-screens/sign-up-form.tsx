@@ -44,6 +44,28 @@ export default function SignUpForm({
   const [password, setPassword] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const isUnauthorizedSignupError = (error: unknown) => {
+    const payload = error as
+      | {
+          error?: {
+            message?: string;
+            statusText?: string;
+            code?: string;
+          };
+        }
+      | undefined;
+
+    const values = [
+      payload?.error?.message,
+      payload?.error?.statusText,
+      payload?.error?.code,
+    ]
+      .filter(Boolean)
+      .map((value) => String(value).toLowerCase());
+
+    return values.some((value) => value.includes("unauthorized_signup"));
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (isSubmitting) return;
@@ -62,6 +84,10 @@ export default function SignUpForm({
             toast.success("Sign up successful");
           },
           onError: (error) => {
+            if (isUnauthorizedSignupError(error)) {
+              router.push("/unauthorized" as never);
+              return;
+            }
             toast.error(error.error.message || error.error.statusText);
           },
         }

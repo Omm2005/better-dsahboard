@@ -9,8 +9,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 export const userRoleEnum = pgEnum("user_role", [
-  "ambassador",
-  "lead_ambassador",
+  "member",
   "eboard",
 ]);
 
@@ -18,9 +17,10 @@ export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull().unique(),
+  inviteId: text("invite_id"),
   emailVerified: boolean("email_verified").default(false).notNull(),
   image: text("image"),
-  role: userRoleEnum("role").default("ambassador").notNull(),
+  role: userRoleEnum("role").default("member").notNull(),
   banned: boolean("banned").default(false).notNull(),
   banReason: text("ban_reason"),
   banExpires: timestamp("ban_expires"),
@@ -89,6 +89,26 @@ export const verification = pgTable(
       .notNull(),
   },
   (table) => [index("verification_identifier_idx").on(table.identifier)],
+);
+
+export const invite = pgTable(
+  "invite",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    email: text("email").notNull().unique(),
+    userId: text("user_id").references(() => user.id, { onDelete: "set null" }),
+    invitedBy: text("invited_by").references(() => user.id, { onDelete: "set null" }),
+    note: text("note"),
+    acceptedAt: timestamp("accepted_at"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at")
+      .defaultNow()
+      .$onUpdate(() => /* @__PURE__ */ new Date())
+      .notNull(),
+  },
+  (table) => [index("invite_email_idx").on(table.email)]
 );
 
 export const userRelations = relations(user, ({ many }) => ({
